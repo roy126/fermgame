@@ -16,19 +16,25 @@ Solo estimate, 30-35 h/week. Team of 3 cuts roughly in half.
 ## Current state
 
 Done in repository:
-- Unity project skeleton.
-- Offline save with checksum and backup.
+- Unity 6 project skeleton, URP-ready, Android ARM64 build.
+- Offline save with checksum, backup, and version field.
 - Local clock with monotonic guard.
-- Crop, animal, production, order, inventory, XP, plot expansion logic.
-- Primitive 3D prototype and uGUI HUD.
-- EditMode tests.
-- Editor setup and Android build menu.
+- Crop, animal, production, order, inventory, XP, plot expansion, seed buying logic.
+- Primitive 3D prototype and uGUI HUD: plant, harvest, feed, collect, produce, orders, sell, buy field, buy seeds.
+- 7 EditMode tests, all passing.
+- Editor setup, shader inclusion, Android SDK/NDK/JDK configuration, APK build menu.
+- Verified on Android emulator API 37: cold start, planting, 2-minute growth, harvest, save.
+
+Known gaps:
+- Primitive art only. No Blender/CC0 asset pass yet.
+- Tutorial is a hint string, not a state machine.
+- No audio, notifications, settings, localization, ads, IAP.
+- Orders are generated but delivery is not playtested end to end.
+- UI needs landscape polish and safe-area handling.
 
 Next:
-- Run Unity import, fix compile errors, run tests.
-- Create and save prototype scene.
-- Device build and playtest.
+- Playtest order delivery and animal feeding.
+- Add tutorial state machine.
+- Add local notifications and settings.
 - Replace primitives with Blender/CC0 art.
-- Tutorial state machine.
-- Notifications and settings.
-- Art pass and balance.
+- Balance pass and device matrix test.
