@@ -16,6 +16,7 @@ namespace FermGame.Core
         public IGameClock Clock { get; }
         public event Action Changed;
         public event Action<string> Message;
+        public event Action<string> Sound;
 
         private readonly Random _random;
 
@@ -302,6 +303,7 @@ namespace FermGame.Core
             plot.PlantedAtMs = now;
             plot.ReadyAtMs = now + crop.GrowSeconds * 1000L;
             TryAdvanceTutorial(0);
+            PlaySound("plant");
             Emit();
             return true;
         }
@@ -360,6 +362,7 @@ namespace FermGame.Core
             plot.ReadyAtMs = 0;
             AddXp(crop.Xp);
             TryAdvanceTutorial(1);
+            PlaySound("harvest");
             Emit();
             return true;
         }
@@ -397,6 +400,7 @@ namespace FermGame.Core
             animal.ReadyAtMs = NowMs + def.ProduceSeconds * 1000L;
             if (Data.TutorialStep == 3) Data.TutorialStep = 4;
             TryAdvanceTutorial(4);
+            PlaySound("feed");
             Emit();
             return true;
         }
@@ -449,6 +453,7 @@ namespace FermGame.Core
             animal.ReadyAtMs = 0;
             AddXp(def.Xp);
             TryAdvanceTutorial(5);
+            PlaySound("collect");
             Emit();
             return true;
         }
@@ -508,6 +513,7 @@ namespace FermGame.Core
                 StartMs = now,
                 EndMs = now + recipe.Seconds * 1000L
             });
+            PlaySound("craft");
             Emit();
             return true;
         }
@@ -556,6 +562,7 @@ namespace FermGame.Core
 
             building.Jobs.RemoveAll(job => NowMs >= job.EndMs);
             AddXp(xp);
+            PlaySound("collect");
             Emit();
             return true;
         }
@@ -596,6 +603,7 @@ namespace FermGame.Core
             AddXp(order.Xp);
             Data.Orders.Remove(order);
             Data.Orders.Add(CreateOrder());
+            PlaySound("coin");
             Emit();
             return true;
         }
@@ -619,6 +627,7 @@ namespace FermGame.Core
             TryRemove(itemId, count);
             Data.Coins += price;
             TryAdvanceTutorial(2);
+            PlaySound("coin");
             Emit();
             return true;
         }
@@ -659,6 +668,7 @@ namespace FermGame.Core
 
             Data.Coins -= cost;
             AddUnsafe(cropId, count);
+            PlaySound("coin");
             Emit();
             return true;
         }
@@ -683,6 +693,7 @@ namespace FermGame.Core
             Data.MaxPlots++;
             Data.Plots.Add(new PlotState { Index = Data.MaxPlots - 1 });
             TryAdvanceTutorial(6);
+            PlaySound("coin");
             Emit();
             return true;
         }
@@ -691,6 +702,7 @@ namespace FermGame.Core
         {
             if (amount <= 0) return;
             Data.Xp += amount;
+            int startLevel = Data.Level;
             while (Data.Level < GameCatalog.MaxLevel && Data.Xp >= GameCatalog.XpToNext(Data.Level))
             {
                 Data.Xp -= GameCatalog.XpToNext(Data.Level);
@@ -698,6 +710,7 @@ namespace FermGame.Core
                 EnsureUnlockedContent();
             }
 
+            if (Data.Level > startLevel) PlaySound("levelup");
             if (Data.Level >= GameCatalog.MaxLevel) Data.Xp = 0;
             Emit();
         }
@@ -778,6 +791,11 @@ namespace FermGame.Core
         public void Toast(string message)
         {
             Message?.Invoke(message);
+        }
+
+        private void PlaySound(string id)
+        {
+            Sound?.Invoke(id);
         }
 
         public static string FormatDuration(long milliseconds)

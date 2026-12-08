@@ -10,6 +10,7 @@ namespace FermGame.Presentation
     {
         private GameSession _session;
         private Transform _dynamicRoot;
+        private GameObject _tutorialPointer;
         private readonly List<PlotView> _plots = new List<PlotView>();
         private readonly Dictionary<string, AnimalView> _animals = new Dictionary<string, AnimalView>();
         private readonly Dictionary<string, BuildingView> _buildings = new Dictionary<string, BuildingView>();
@@ -26,6 +27,7 @@ namespace FermGame.Presentation
             BuildGround();
             BuildDecor();
             BuildOrderBoard();
+            BuildTutorialPointer();
 
             _dynamicRoot = new GameObject("Dynamic").transform;
             _dynamicRoot.SetParent(transform, false);
@@ -40,6 +42,50 @@ namespace FermGame.Presentation
             foreach (var plot in _plots) plot.Refresh(_session);
             foreach (var animal in _animals.Values) animal.Refresh(_session);
             foreach (var building in _buildings.Values) building.Refresh(_session);
+        }
+
+        public void UpdateTutorialPointer(int step)
+        {
+            if (_tutorialPointer == null) return;
+            if (!TryGetTutorialTarget(step, out var position))
+            {
+                _tutorialPointer.SetActive(false);
+                return;
+            }
+
+            _tutorialPointer.SetActive(true);
+            float bob = Mathf.Sin(Time.time * 3.2f) * 0.16f;
+            _tutorialPointer.transform.position = position + Vector3.up * (0.35f + bob);
+            _tutorialPointer.transform.Rotate(Vector3.up, 90f * Time.deltaTime, Space.World);
+        }
+
+        private bool TryGetTutorialTarget(int step, out Vector3 position)
+        {
+            position = Vector3.zero;
+            if ((step == 0 || step == 1) && _plots.Count > 0)
+            {
+                position = _plots[0].Root.transform.position + Vector3.up * 1.45f;
+                return true;
+            }
+
+            if (step == 4 || step == 5)
+            {
+                var chicken = _animals.Values.FirstOrDefault(a => a.Def.Id == AnimalIds.Chicken);
+                if (chicken != null)
+                {
+                    position = chicken.Root.transform.position + Vector3.up * 1.45f;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void BuildTutorialPointer()
+        {
+            _tutorialPointer = PrimitiveFactory.Cube(transform, "TutorialPointer", new Vector3(0f, -5f, 0f), new Vector3(0.32f, 0.32f, 0.32f), UiFactory.ParseColor("#FFE066", Color.yellow), false);
+            _tutorialPointer.transform.rotation = Quaternion.Euler(0f, 45f, 45f);
+            _tutorialPointer.SetActive(false);
         }
 
         private bool NeedsRebuild()
@@ -297,6 +343,7 @@ namespace FermGame.Presentation
             }
 
             if (model != null) model.AddComponent<IdleMotion>().Configure(0.02f, 1.4f, slot * 1.3f);
+            if (model != null) model.AddComponent<AnimalMotion>().Configure(def.Id);
 
             float labelY = def.Id == AnimalIds.Chicken ? 1.45f : def.Id == AnimalIds.Cow ? 2.05f : 1.75f;
             if (model != null) labelY = CalculateBounds(model).max.y + 0.25f;

@@ -23,15 +23,17 @@ Done in repository:
 - Local clock with monotonic guard.
 - Crop, animal, production, order, inventory, XP, plot expansion, seed buying logic.
 - Tutorial state machine: plant, wait, harvest, sell, orders, feed, collect, buy field.
+- Tutorial world pointer above the current field or chicken.
 - Settings panel: sound/music toggles, reset progress, version.
-- Primitive 3D prototype and uGUI HUD: plant, harvest, feed, collect, produce, orders, sell, buy field, buy seeds.
+- Procedural audio: click, plant, harvest, feed, collect, craft, coin, level up.
+- Animal idle motion: chicken peck, cow sway, pig wiggle.
 - 8 EditMode tests, all passing.
 - Editor setup, shader inclusion, Android SDK/NDK/JDK configuration, APK build menu.
 - Verified on Android emulator API 37: cold start, planting, 2-minute growth, harvest, save.
 
 Known gaps:
-- No animation clips yet; models use simple procedural bob.
-- No audio clips; sound/music toggles are wired but silent.
+- No Blender animation clips; characters use procedural bob and rotation.
+- Music toggle is wired but there is no music track.
 - No notifications, localization, ads, IAP.
 - UI needs landscape polish and safe-area handling.
 - Art needs texture atlas and LOD pass.

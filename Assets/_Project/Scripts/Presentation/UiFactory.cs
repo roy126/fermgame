@@ -56,7 +56,14 @@ namespace FermGame.Presentation
 
             var button = go.GetComponent<Button>();
             button.targetGraphic = go.GetComponent<Image>();
-            if (onClick != null) button.onClick.AddListener(() => onClick());
+            if (onClick != null)
+            {
+                button.onClick.AddListener(() =>
+                {
+                    AudioService.Click();
+                    onClick();
+                });
+            }
 
             var label = Label(go.transform, text, fontSize, Color.white);
             Stretch(label.rectTransform);

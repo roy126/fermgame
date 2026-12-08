@@ -31,6 +31,11 @@ namespace FermGame.Presentation
             var clock = new LocalGameClock(save.LastSeenUtcMs);
             _session = new GameSession(save, clock);
 
+            var audioGo = new GameObject("Audio");
+            audioGo.transform.SetParent(transform, false);
+            audioGo.AddComponent<AudioService>();
+            _session.Sound += AudioService.Play;
+
             EnsureCamera();
             EnsureLight();
 
@@ -97,6 +102,7 @@ namespace FermGame.Presentation
                 _nextRefresh = Time.unscaledTime + 0.25f;
                 _session.Tick();
                 _farm.Refresh();
+                _farm.UpdateTutorialPointer(_session.TutorialStep);
                 _hud.Refresh();
             }
 
@@ -140,7 +146,11 @@ namespace FermGame.Presentation
 
         private void OnApplicationQuit()
         {
-            if (_session != null) SaveService.Save(_session.Data);
+            if (_session != null)
+            {
+                _session.Sound -= AudioService.Play;
+                SaveService.Save(_session.Data);
+            }
         }
     }
 }
