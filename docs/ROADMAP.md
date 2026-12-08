@@ -16,7 +16,9 @@ Solo estimate, 30-35 h/week. Team of 3 cuts roughly in half.
 ## Current state
 
 Done in repository:
-- Unity 6 project skeleton, URP-ready, Android ARM64 build.
+- Unity 6 project skeleton, Android ARM64 build.
+- Blender MCP connected. 34 low-poly FBX assets: 18 crop stages, 3 animals, 6 buildings, 7 props.
+- Runtime art loading with `ArtLibrary`, primitive fallback.
 - Offline save with checksum, backup, and version field.
 - Local clock with monotonic guard.
 - Crop, animal, production, order, inventory, XP, plot expansion, seed buying logic.
@@ -26,11 +28,11 @@ Done in repository:
 - Verified on Android emulator API 37: cold start, planting, 2-minute growth, harvest, save.
 
 Known gaps:
-- Primitive art only. No Blender/CC0 asset pass yet.
+- No animation clips yet; models are static.
 - Tutorial is a hint string, not a state machine.
 - No audio, notifications, settings, localization, ads, IAP.
-- Orders are generated but delivery is not playtested end to end.
 - UI needs landscape polish and safe-area handling.
+- Art needs texture atlas and LOD pass.
 
 Next:
 - Playtest order delivery and animal feeding.

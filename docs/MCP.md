@@ -48,6 +48,16 @@ Then `Window > MCP for Unity > Configure All Detected Clients`.
 
 Requirements: Unity 2021.3-6.x, Python 3.10+, uv.
 
+## Status
+
+Connected and verified with Blender 5.3 on `localhost:9876`.
+
+- Addon: `C:\Users\roy126\AppData\Roaming\Blender Foundation\Blender\5.3\scripts\addons\blender_mcp.py`
+- `uvx`: `C:\Users\roy126\.local\bin\uvx.exe`
+- OpenCode config: `C:\Users\roy126\.config\opencode\opencode.jsonc`
+- Blender source: `Art/Blender/FermGame.blend`
+- Exports: `Assets/_Project/Resources/Art`
+
 ## Use
 
 - Blender: blockout, model, UV, palette, render check, FBX export.

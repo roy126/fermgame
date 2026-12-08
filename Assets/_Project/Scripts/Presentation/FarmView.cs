@@ -86,35 +86,67 @@ namespace FermGame.Presentation
             PrimitiveFactory.Cube(transform, "Path", new Vector3(0f, -0.01f, -3.2f), new Vector3(28f, 0.05f, 1.4f), path, false);
             PrimitiveFactory.Cube(transform, "Path2", new Vector3(8.5f, -0.01f, 0f), new Vector3(1.4f, 0.05f, 20f), path, false);
 
-            var fenceColor = UiFactory.ParseColor("#8A5A36", Color.gray);
-            for (int x = -12; x <= 12; x += 2)
+            for (int x = -10; x <= 10; x += 3)
             {
-                PrimitiveFactory.Cube(transform, "Fence", new Vector3(x, 0.35f, -9.2f), new Vector3(0.12f, 0.7f, 0.12f), fenceColor, false);
+                if (ArtLibrary.Spawn("Art/Props/fence", transform, new Vector3(x, 0f, -9.2f), 0f) == null)
+                {
+                    PrimitiveFactory.Cube(transform, "Fence", new Vector3(x, 0.35f, -9.2f), new Vector3(0.12f, 0.7f, 0.12f), UiFactory.ParseColor("#8A5A36", Color.gray), false);
+                }
             }
-            for (int z = -9; z <= 9; z += 2)
+            for (int z = -9; z <= 9; z += 3)
             {
-                PrimitiveFactory.Cube(transform, "Fence", new Vector3(-12.2f, 0.35f, z), new Vector3(0.12f, 0.7f, 0.12f), fenceColor, false);
+                if (ArtLibrary.Spawn("Art/Props/fence", transform, new Vector3(-12.2f, 0f, z), 90f) == null)
+                {
+                    PrimitiveFactory.Cube(transform, "Fence", new Vector3(-12.2f, 0.35f, z), new Vector3(0.12f, 0.7f, 0.12f), UiFactory.ParseColor("#8A5A36", Color.gray), false);
+                }
             }
         }
 
         private void BuildDecor()
         {
-            var trunk = UiFactory.ParseColor("#7A4E2D", Color.gray);
-            var leaves = UiFactory.ParseColor("#4F8A4F", Color.green);
+            CreateTree(new Vector3(-10.5f, 0f, 6.5f));
+            CreateTree(new Vector3(11.5f, 0f, 7f));
+            CreateTree(new Vector3(-10.5f, 0f, -7.5f));
+            CreateTree(new Vector3(11.5f, 0f, -7.5f));
+            CreateTree(new Vector3(5.5f, 0f, 7.5f));
 
-            CreateTree(new Vector3(-10.5f, 0f, 6.5f), trunk, leaves);
-            CreateTree(new Vector3(11.5f, 0f, 7f), trunk, leaves);
-            CreateTree(new Vector3(-10.5f, 0f, -7.5f), trunk, leaves);
-            CreateTree(new Vector3(11.5f, 0f, -7.5f), trunk, leaves);
-            CreateTree(new Vector3(5.5f, 0f, 7.5f), trunk, leaves);
+            if (ArtLibrary.Spawn("Art/Props/rock", transform, new Vector3(-4.5f, 0f, 8f), 35f, 0.9f) == null)
+            {
+                PrimitiveFactory.Sphere(transform, "Rock", new Vector3(-4.5f, 0.2f, 8f), new Vector3(0.8f, 0.5f, 0.7f), UiFactory.ParseColor("#8C8C8C", Color.gray), false);
+            }
+            if (ArtLibrary.Spawn("Art/Props/rock", transform, new Vector3(9.5f, 0f, -7f), 120f, 0.65f) == null)
+            {
+                PrimitiveFactory.Sphere(transform, "Rock", new Vector3(9.5f, 0.15f, -7f), new Vector3(0.6f, 0.35f, 0.5f), UiFactory.ParseColor("#8C8C8C", Color.gray), false);
+            }
 
-            var rock = UiFactory.ParseColor("#8C8C8C", Color.gray);
-            PrimitiveFactory.Sphere(transform, "Rock", new Vector3(-4.5f, 0.2f, 8f), new Vector3(0.8f, 0.5f, 0.7f), rock, false);
-            PrimitiveFactory.Sphere(transform, "Rock", new Vector3(9.5f, 0.15f, -7f), new Vector3(0.6f, 0.35f, 0.5f), rock, false);
+            ArtLibrary.Spawn("Art/Props/crate", transform, new Vector3(-4.6f, 0f, -7.4f), 15f);
+            ArtLibrary.Spawn("Art/Props/barrel", transform, new Vector3(-3.6f, 0f, -7.4f), 0f);
+            ArtLibrary.Spawn("Art/Props/well", transform, new Vector3(12.2f, 0f, 2.0f), 0f);
+            ArtLibrary.Spawn("Art/Props/haybale", transform, new Vector3(6.5f, 0f, 6.0f), 20f);
+
+            var farmhouse = ArtLibrary.Spawn("Art/Buildings/farmhouse", transform, new Vector3(-10.8f, 0f, 4.5f), 0f, 0.8f);
+            var barn = ArtLibrary.Spawn("Art/Buildings/barn", transform, new Vector3(11.3f, 0f, -1.5f), 0f, 0.8f);
+            if (farmhouse == null) Debug.LogWarning("Farmhouse art missing.");
+            if (barn == null) Debug.LogWarning("Barn art missing.");
         }
 
-        private void CreateTree(Vector3 position, Color trunk, Color leaves)
+        private static Bounds CalculateBounds(GameObject root)
         {
+            var renderers = root.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0) return new Bounds(Vector3.zero, Vector3.zero);
+
+            var bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
+            return bounds;
+        }
+
+        private void CreateTree(Vector3 position)
+        {
+            float yaw = position.x * 17f + position.z * 7f;
+            if (ArtLibrary.Spawn("Art/Props/tree", transform, position, yaw, 0.9f) != null) return;
+
+            var trunk = UiFactory.ParseColor("#7A4E2D", Color.gray);
+            var leaves = UiFactory.ParseColor("#4F8A4F", Color.green);
             PrimitiveFactory.Cylinder(transform, "TreeTrunk", position + new Vector3(0f, 0.9f, 0f), new Vector3(0.35f, 0.9f, 0.35f), trunk, false);
             PrimitiveFactory.Sphere(transform, "TreeLeaves", position + new Vector3(0f, 2.2f, 0f), new Vector3(1.8f, 1.6f, 1.8f), leaves, false);
             PrimitiveFactory.Sphere(transform, "TreeLeaves", position + new Vector3(0.7f, 1.8f, 0.2f), new Vector3(1.2f, 1.1f, 1.2f), leaves, false);
@@ -146,15 +178,20 @@ namespace FermGame.Presentation
             root.transform.localPosition = new Vector3(-7.5f + col * 1.25f, 0f, -1.8f + row * 1.25f);
 
             var soil = PrimitiveFactory.Cube(root.transform, "Soil", new Vector3(0f, 0.05f, 0f), new Vector3(1.05f, 0.12f, 1.05f), UiFactory.ParseColor("#6B4A2F", Color.gray), true);
-            var crop = PrimitiveFactory.Sphere(root.transform, "Crop", new Vector3(0f, 0.2f, 0f), new Vector3(0.2f, 0.2f, 0.2f), Color.green, false);
-            var label = PrimitiveFactory.Label(root.transform, "", new Vector3(0f, 1.15f, 0f), 0.045f, Color.white);
+            var cropRoot = new GameObject("CropVisual");
+            cropRoot.transform.SetParent(root.transform, false);
+            cropRoot.transform.localPosition = new Vector3(0f, 0.11f, 0f);
+            var fallback = PrimitiveFactory.Sphere(cropRoot.transform, "FallbackCrop", new Vector3(0f, 0.1f, 0f), new Vector3(0.2f, 0.2f, 0.2f), Color.green, false);
+            fallback.SetActive(false);
+            var label = PrimitiveFactory.Label(root.transform, "", new Vector3(0f, 1.35f, 0f), 0.045f, Color.white);
 
             var view = new PlotView
             {
                 Index = plot.Index,
                 Root = root,
                 Soil = soil,
-                Crop = crop,
+                CropRoot = cropRoot,
+                Fallback = fallback,
                 Label = label
             };
 
@@ -188,13 +225,20 @@ namespace FermGame.Presentation
             root.transform.SetParent(_dynamicRoot, false);
 
             int index = Mathf.Max(0, GameCatalog.BuildingList.FindIndex(b => b.Id == def.Id));
-            root.transform.localPosition = new Vector3(-2.5f + index * 4.2f, 0f, -5.2f);
+            root.transform.localPosition = new Vector3(-3.6f + index * 4.6f, 0f, -5.2f);
 
-            var bodyColor = UiFactory.ParseColor(def.ColorHex, Color.white);
-            var body = PrimitiveFactory.Cube(root.transform, "Body", new Vector3(0f, 1f, 0f), new Vector3(2.2f, 2f, 2.2f), bodyColor, true);
-            PrimitiveFactory.Cube(root.transform, "Roof", new Vector3(0f, 2.25f, 0f), new Vector3(2.5f, 0.5f, 2.5f), UiFactory.ParseColor("#8A3F2F", Color.red), false);
-            PrimitiveFactory.Cube(root.transform, "Door", new Vector3(0f, 0.65f, -1.13f), new Vector3(0.7f, 1.3f, 0.08f), UiFactory.ParseColor("#5A3A22", Color.black), false);
-            var label = PrimitiveFactory.Label(root.transform, def.Name, new Vector3(0f, 3.1f, 0f), 0.06f, Color.white);
+            var model = ArtLibrary.Spawn($"Art/Buildings/{def.Id}", root.transform, Vector3.zero, 0f, 0.85f);
+            if (model == null)
+            {
+                var bodyColor = UiFactory.ParseColor(def.ColorHex, Color.white);
+                PrimitiveFactory.Cube(root.transform, "Body", new Vector3(0f, 1f, 0f), new Vector3(2.2f, 2f, 2.2f), bodyColor, false);
+                PrimitiveFactory.Cube(root.transform, "Roof", new Vector3(0f, 2.25f, 0f), new Vector3(2.5f, 0.5f, 2.5f), UiFactory.ParseColor("#8A3F2F", Color.red), false);
+                PrimitiveFactory.Cube(root.transform, "Door", new Vector3(0f, 0.65f, -1.13f), new Vector3(0.7f, 1.3f, 0.08f), UiFactory.ParseColor("#5A3A22", Color.black), false);
+            }
+
+            float labelY = 3.9f;
+            if (model != null) labelY = CalculateBounds(model).max.y + 0.35f;
+            var label = PrimitiveFactory.Label(root.transform, def.Name, new Vector3(0f, labelY, 0f), 0.06f, Color.white);
 
             var view = new BuildingView
             {
@@ -204,7 +248,11 @@ namespace FermGame.Presentation
                 Label = label
             };
 
-            var interactable = body.AddComponent<Interactable>();
+            var hitbox = root.AddComponent<BoxCollider>();
+            hitbox.center = new Vector3(0f, 1.6f, 0f);
+            hitbox.size = new Vector3(3.6f, 3.2f, 3.4f);
+
+            var interactable = root.AddComponent<Interactable>();
             interactable.Tap = () => BuildingSelected?.Invoke(state.Id);
             return view;
         }
@@ -222,28 +270,37 @@ namespace FermGame.Presentation
             var pen = PrimitiveFactory.Cube(root.transform, "Pen", new Vector3(0f, 0.05f, 0f), new Vector3(3.4f, 0.12f, 3.4f), UiFactory.ParseColor("#9BBF6A", Color.green), false);
             var bodyColor = UiFactory.ParseColor(def.ColorHex, Color.white);
 
-            if (def.Id == AnimalIds.Chicken)
+            var model = ArtLibrary.Spawn($"Art/Animals/{def.Id}", root.transform, Vector3.zero, slot * 25f);
+            if (model == null)
             {
-                PrimitiveFactory.Sphere(root.transform, "Body", new Vector3(0f, 0.45f, 0f), new Vector3(0.5f, 0.45f, 0.5f), bodyColor, true);
-                PrimitiveFactory.Sphere(root.transform, "Head", new Vector3(0f, 0.8f, -0.2f), new Vector3(0.28f, 0.28f, 0.28f), bodyColor, false);
-                PrimitiveFactory.Cube(root.transform, "Beak", new Vector3(0f, 0.78f, -0.45f), new Vector3(0.12f, 0.08f, 0.18f), UiFactory.ParseColor("#E8A33D", Color.yellow), false);
-                PrimitiveFactory.Cube(root.transform, "Comb", new Vector3(0f, 0.98f, -0.2f), new Vector3(0.12f, 0.12f, 0.18f), UiFactory.ParseColor("#C94B4B", Color.red), false);
-            }
-            else if (def.Id == AnimalIds.Cow)
-            {
-                var body = PrimitiveFactory.Capsule(root.transform, "Body", new Vector3(0f, 0.75f, 0f), new Vector3(0.65f, 0.8f, 0.65f), bodyColor, true);
-                body.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-                PrimitiveFactory.Sphere(root.transform, "Head", new Vector3(0f, 0.85f, -1f), new Vector3(0.45f, 0.45f, 0.45f), bodyColor, false);
-                PrimitiveFactory.Cube(root.transform, "Spot", new Vector3(0.2f, 1.15f, 0f), new Vector3(0.5f, 0.25f, 0.5f), UiFactory.ParseColor("#3B3B3B", Color.black), false);
-            }
-            else
-            {
-                PrimitiveFactory.Sphere(root.transform, "Body", new Vector3(0f, 0.6f, 0f), new Vector3(0.75f, 0.55f, 0.7f), bodyColor, true);
-                PrimitiveFactory.Sphere(root.transform, "Head", new Vector3(0f, 0.75f, -0.7f), new Vector3(0.4f, 0.4f, 0.4f), bodyColor, false);
-                PrimitiveFactory.Cube(root.transform, "Snout", new Vector3(0f, 0.68f, -1f), new Vector3(0.25f, 0.2f, 0.2f), UiFactory.ParseColor("#D98A94", Color.magenta), false);
+
+                if (def.Id == AnimalIds.Chicken)
+                {
+                    PrimitiveFactory.Sphere(root.transform, "Body", new Vector3(0f, 0.45f, 0f), new Vector3(0.5f, 0.45f, 0.5f), bodyColor, false);
+                    PrimitiveFactory.Sphere(root.transform, "Head", new Vector3(0f, 0.8f, -0.2f), new Vector3(0.28f, 0.28f, 0.28f), bodyColor, false);
+                    PrimitiveFactory.Cube(root.transform, "Beak", new Vector3(0f, 0.78f, -0.45f), new Vector3(0.12f, 0.08f, 0.18f), UiFactory.ParseColor("#E8A33D", Color.yellow), false);
+                    PrimitiveFactory.Cube(root.transform, "Comb", new Vector3(0f, 0.98f, -0.2f), new Vector3(0.12f, 0.12f, 0.18f), UiFactory.ParseColor("#C94B4B", Color.red), false);
+                }
+                else if (def.Id == AnimalIds.Cow)
+                {
+                    var body = PrimitiveFactory.Capsule(root.transform, "Body", new Vector3(0f, 0.75f, 0f), new Vector3(0.65f, 0.8f, 0.65f), bodyColor, false);
+                    body.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    PrimitiveFactory.Sphere(root.transform, "Head", new Vector3(0f, 0.85f, -1f), new Vector3(0.45f, 0.45f, 0.45f), bodyColor, false);
+                    PrimitiveFactory.Cube(root.transform, "Spot", new Vector3(0.2f, 1.15f, 0f), new Vector3(0.5f, 0.25f, 0.5f), UiFactory.ParseColor("#3B3B3B", Color.black), false);
+                }
+                else
+                {
+                    PrimitiveFactory.Sphere(root.transform, "Body", new Vector3(0f, 0.6f, 0f), new Vector3(0.75f, 0.55f, 0.7f), bodyColor, false);
+                    PrimitiveFactory.Sphere(root.transform, "Head", new Vector3(0f, 0.75f, -0.7f), new Vector3(0.4f, 0.4f, 0.4f), bodyColor, false);
+                    PrimitiveFactory.Cube(root.transform, "Snout", new Vector3(0f, 0.68f, -1f), new Vector3(0.25f, 0.2f, 0.2f), UiFactory.ParseColor("#D98A94", Color.magenta), false);
+                }
             }
 
-            var label = PrimitiveFactory.Label(root.transform, def.Name, new Vector3(0f, 2.05f, 0f), 0.045f, Color.white);
+            if (model != null) model.AddComponent<IdleMotion>().Configure(0.02f, 1.4f, slot * 1.3f);
+
+            float labelY = def.Id == AnimalIds.Chicken ? 1.45f : def.Id == AnimalIds.Cow ? 2.05f : 1.75f;
+            if (model != null) labelY = CalculateBounds(model).max.y + 0.25f;
+            var label = PrimitiveFactory.Label(root.transform, def.Name, new Vector3(0f, labelY, 0f), 0.045f, Color.white);
 
             var view = new AnimalView
             {
@@ -253,12 +310,14 @@ namespace FermGame.Presentation
                 Label = label
             };
 
-            var bodyObject = root.GetComponentsInChildren<Collider>().FirstOrDefault();
-            if (bodyObject != null)
-            {
-                var interactable = bodyObject.gameObject.AddComponent<Interactable>();
-                interactable.Tap = () => OnAnimalTapped(view);
-            }
+            var hitbox = root.AddComponent<BoxCollider>();
+            hitbox.center = new Vector3(0f, def.Id == AnimalIds.Chicken ? 0.45f : 0.65f, 0f);
+            hitbox.size = def.Id == AnimalIds.Chicken
+                ? new Vector3(1.1f, 1.0f, 1.1f)
+                : new Vector3(1.6f, 1.3f, 2.2f);
+
+            var interactable = root.AddComponent<Interactable>();
+            interactable.Tap = () => OnAnimalTapped(view);
 
             return view;
         }
@@ -289,27 +348,59 @@ namespace FermGame.Presentation
             public int Index;
             public GameObject Root;
             public GameObject Soil;
-            public GameObject Crop;
+            public GameObject CropRoot;
+            public GameObject Fallback;
             public TextMesh Label;
+            private int _artStage = -1;
 
             public void Refresh(GameSession session)
             {
                 var plot = session.Data.Plots[Index];
                 if (plot.IsEmpty)
                 {
-                    Crop.SetActive(false);
-                    PrimitiveFactory.SetColor(Soil, UiFactory.ParseColor("#6B4A2F", Color.gray));
+                    CropRoot.SetActive(false);
+                    _artStage = -1;
                     Label.text = "";
                     return;
                 }
 
-                Crop.SetActive(true);
+                CropRoot.SetActive(true);
                 var def = GameCatalog.Crops[plot.CropId];
                 float progress = session.PlotProgress(plot);
-                float size = Mathf.Lerp(0.18f, 0.75f, progress);
-                Crop.transform.localScale = new Vector3(size, size, size);
-                Crop.transform.localPosition = new Vector3(0f, 0.15f + size * 0.45f, 0f);
-                PrimitiveFactory.SetColor(Crop, UiFactory.ParseColor(def.ColorHex, Color.green));
+                int stage = progress < 0.34f ? 0 : progress < 0.67f ? 1 : 2;
+
+                if (stage != _artStage)
+                {
+                    _artStage = stage;
+                    foreach (Transform child in CropRoot.transform)
+                    {
+                        if (child.gameObject != Fallback) UnityEngine.Object.Destroy(child.gameObject);
+                    }
+
+                    var model = ArtLibrary.Spawn($"Art/Crops/{plot.CropId}_stage{stage}", CropRoot.transform, Vector3.zero, Index * 37f, 1.25f);
+                    if (model != null)
+                    {
+                        Fallback.SetActive(false);
+                        model.AddComponent<IdleMotion>().Configure(0.008f, 1.1f, Index * 1.7f);
+                        Label.transform.localPosition = new Vector3(0f, CalculateBounds(model).max.y + 0.25f, 0f);
+                    }
+                    else
+                    {
+                        Fallback.SetActive(true);
+                        float size = Mathf.Lerp(0.18f, 0.75f, progress);
+                        Fallback.transform.localScale = new Vector3(size, size, size);
+                        Fallback.transform.localPosition = new Vector3(0f, size * 0.45f, 0f);
+                        PrimitiveFactory.SetColor(Fallback, UiFactory.ParseColor(def.ColorHex, Color.green));
+                        Label.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+                    }
+                }
+
+                if (Fallback.activeSelf)
+                {
+                    float size = Mathf.Lerp(0.18f, 0.75f, progress);
+                    Fallback.transform.localScale = new Vector3(size, size, size);
+                    Fallback.transform.localPosition = new Vector3(0f, size * 0.45f, 0f);
+                }
 
                 if (session.IsPlotReady(plot))
                 {
