@@ -2,7 +2,8 @@
   "name": "FermGame.Runtime",
   "rootNamespace": "FermGame",
   "references": [
-    "UnityEngine.UI"
+    "UnityEngine.UI",
+    "Unity.Notifications.Android"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

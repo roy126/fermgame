@@ -27,6 +27,15 @@ Every third-party asset goes here. Keep source URL, author, license, changes.
 |---|---|---|---|---|
 | _none yet_ | | | | |
 
-## Credits text
+## Generated in Blender
 
-Add to the game before release if any CC-BY asset is used.
+All generated models and textures are original work made in Blender for this project.
+
+- Source: `Art/Blender/FermGame.blend`
+- Models: `Assets/_Project/Resources/Art/Textured`
+- Textures: `Assets/Art/Blender/Textures`
+- Review sheet: `Art/Blender/contact_sheet_final.png`
+- License: project proprietary.
+
+No third-party model or texture is included in this set.
+

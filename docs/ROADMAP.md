@@ -27,6 +27,7 @@ Done in repository:
 - Settings panel: sound/music toggles, reset progress, version.
 - Procedural audio: click, plant, harvest, feed, collect, craft, coin, level up.
 - Animal idle motion: chicken peck, cow sway, pig wiggle.
+- Local Android notifications for ready crops, animals and production; test button in settings.
 - 8 EditMode tests, all passing.
 - Editor setup, shader inclusion, Android SDK/NDK/JDK configuration, APK build menu.
 - Verified on Android emulator API 37: cold start, planting, 2-minute growth, harvest, save.
@@ -34,7 +35,8 @@ Done in repository:
 Known gaps:
 - No Blender animation clips; characters use procedural bob and rotation.
 - Music toggle is wired but there is no music track.
-- No notifications, localization, ads, IAP.
+- Notifications use approximate scheduling; no exact-alarm permission.
+- No localization, ads, IAP.
 - UI needs landscape polish and safe-area handling.
 - Art needs texture atlas and LOD pass.
 

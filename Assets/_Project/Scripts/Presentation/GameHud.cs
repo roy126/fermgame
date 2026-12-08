@@ -266,6 +266,9 @@ namespace FermGame.Presentation
             var reset = UiFactory.Button(content, "Reset Progress", ResetProgress, new Color(0.65f, 0.22f, 0.20f), 26);
             UiFactory.Layout(reset.gameObject, 72f);
 
+            var test = UiFactory.Button(content, "Test Notification", () => NotificationService.Instance?.ScheduleTest(), Blue, 24);
+            UiFactory.Layout(test.gameObject, 64f);
+
             var info = UiFactory.Label(content, "Offline save. Progress is stored on this device.\nFermGame 0.1.0", 22, new Color(0.85f, 0.85f, 0.75f));
             UiFactory.Layout(info.gameObject, 90f);
 
@@ -533,7 +536,7 @@ namespace FermGame.Presentation
             }
         }
 
-        private void ShowToast(string message)
+        public void ShowToast(string message)
         {
             if (string.IsNullOrEmpty(message)) return;
             _toastText.text = message;

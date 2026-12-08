@@ -9,6 +9,7 @@ namespace FermGame.Presentation
         private GameSession _session;
         private FarmView _farm;
         private GameHud _hud;
+        private NotificationService _notifications;
         private Vector2 _pointerDown;
         private bool _pointerOverUi;
         private float _nextRefresh;
@@ -35,6 +36,11 @@ namespace FermGame.Presentation
             audioGo.transform.SetParent(transform, false);
             audioGo.AddComponent<AudioService>();
             _session.Sound += AudioService.Play;
+
+            var notificationGo = new GameObject("Notifications");
+            notificationGo.transform.SetParent(transform, false);
+            _notifications = notificationGo.AddComponent<NotificationService>();
+            _notifications.Initialize(_session);
 
             EnsureCamera();
             EnsureLight();
@@ -141,7 +147,16 @@ namespace FermGame.Presentation
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused && _session != null) SaveService.Save(_session.Data);
+            if (_session == null) return;
+            if (paused)
+            {
+                SaveService.Save(_session.Data);
+                _notifications?.Schedule();
+            }
+            else
+            {
+                _notifications?.CancelAll();
+            }
         }
 
         private void OnApplicationQuit()

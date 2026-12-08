@@ -4,9 +4,9 @@ Cozy offline farming game for Android. Unity 6, URP, local save.
 
 ## Status
 
-Playable offline vertical slice with a first art pass. Low-poly Blender assets for crops, animals, production buildings, farmhouse, barn, and props. Crop loop, animals, production, orders, selling, seed buying, tutorial state machine, tutorial pointer, procedural audio, settings, local save, Android build. Tested on Android emulator API 37.
+Playable offline vertical slice with a first art pass. Low-poly Blender assets for crops, animals, production buildings, farmhouse, barn, and props. Crop loop, animals, production, orders, selling, seed buying, tutorial state machine, tutorial pointer, procedural audio, local notifications, settings, local save, Android build. Tested on Android emulator API 37.
 
-Next: Blender animation clips, notifications, balance.
+Next: Blender animation clips, music, balance.
 
 ## Requirements
 
@@ -66,7 +66,8 @@ docs/            Design, roadmap, assets, MCP notes
 - `docs/ROADMAP.md` — 16-week plan
 - `docs/ASSETS.md` — asset sources and licenses
 - `docs/MCP.md` — Blender and Unity MCP setup
-- `docs/ASSET_STORE.md` — free Unity Asset Store candidates
+- `docs/ASSET_STORE.md` - free Unity Asset Store candidates
+- `docs/MODELS.md` - textured Blender model set
 
 ## License
 
