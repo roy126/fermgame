@@ -73,6 +73,7 @@ namespace FermGame.Core
         public int MaxPlots = GameCatalog.StartingPlots;
         public int SiloCapacity = GameCatalog.StartingSiloCapacity;
         public int BarnCapacity = GameCatalog.StartingBarnCapacity;
+        public int TutorialStep;
 
         public List<ItemStack> Inventory = new List<ItemStack>();
         public List<PlotState> Plots = new List<PlotState>();

@@ -22,15 +22,17 @@ Done in repository:
 - Offline save with checksum, backup, and version field.
 - Local clock with monotonic guard.
 - Crop, animal, production, order, inventory, XP, plot expansion, seed buying logic.
+- Tutorial state machine: plant, wait, harvest, sell, orders, feed, collect, buy field.
+- Settings panel: sound/music toggles, reset progress, version.
 - Primitive 3D prototype and uGUI HUD: plant, harvest, feed, collect, produce, orders, sell, buy field, buy seeds.
-- 7 EditMode tests, all passing.
+- 8 EditMode tests, all passing.
 - Editor setup, shader inclusion, Android SDK/NDK/JDK configuration, APK build menu.
 - Verified on Android emulator API 37: cold start, planting, 2-minute growth, harvest, save.
 
 Known gaps:
-- No animation clips yet; models are static.
-- Tutorial is a hint string, not a state machine.
-- No audio, notifications, settings, localization, ads, IAP.
+- No animation clips yet; models use simple procedural bob.
+- No audio clips; sound/music toggles are wired but silent.
+- No notifications, localization, ads, IAP.
 - UI needs landscape polish and safe-area handling.
 - Art needs texture atlas and LOD pass.
 

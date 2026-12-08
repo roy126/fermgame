@@ -105,6 +105,40 @@ namespace FermGame.Tests
         }
 
         [Test]
+        public void TutorialAdvancesThroughCoreLoop()
+        {
+            var data = MakeSave();
+            var clock = new FixedGameClock(4_700_000);
+            var session = new GameSession(data, clock, 7);
+
+            Assert.AreEqual(0, session.TutorialStep);
+            Assert.IsTrue(session.TryPlant(0, CropIds.Wheat, out string error), error);
+            Assert.AreEqual(1, session.TutorialStep);
+
+            clock.NowMs += 121_000;
+            Assert.IsTrue(session.TryHarvest(0, out error), error);
+            Assert.AreEqual(2, session.TutorialStep);
+
+            Assert.IsTrue(session.TrySell(ItemIds.Wheat, 1, out error), error);
+            Assert.AreEqual(3, session.TutorialStep);
+
+            session.NotifyOrdersOpened();
+            Assert.AreEqual(4, session.TutorialStep);
+
+            var chicken = data.Animals.Find(a => a.TypeId == AnimalIds.Chicken);
+            Assert.IsTrue(session.TryFeedAnimal(chicken.Id, out error), error);
+            Assert.AreEqual(5, session.TutorialStep);
+
+            clock.NowMs += 601_000;
+            Assert.IsTrue(session.TryCollectAnimal(chicken.Id, out error), error);
+            Assert.AreEqual(6, session.TutorialStep);
+
+            Assert.IsTrue(session.TryBuyPlot(out error), error);
+            Assert.AreEqual(7, session.TutorialStep);
+            Assert.IsTrue(session.TutorialComplete);
+        }
+
+        [Test]
         public void StorageLimitBlocksHarvest()
         {
             var data = MakeSave();

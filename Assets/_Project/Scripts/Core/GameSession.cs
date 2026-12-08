@@ -21,6 +21,40 @@ namespace FermGame.Core
 
         public long NowMs => Clock.NowMs;
 
+        public int TutorialStep => Data.TutorialStep;
+        public bool TutorialComplete => Data.TutorialStep >= 7;
+
+        public string TutorialText
+        {
+            get
+            {
+                switch (Data.TutorialStep)
+                {
+                    case 0: return "Tap a field to plant Wheat.";
+                    case 1: return "Wheat is growing. Wait 2 minutes, then tap the field.";
+                    case 2: return "Tap Sell and sell 1 Wheat for coins.";
+                    case 3: return "Open Orders and check the truck. Or feed a chicken.";
+                    case 4: return "Tap a chicken to feed it 2 Wheat.";
+                    case 5: return "Wait 10 minutes, then tap the chicken to collect the egg.";
+                    case 6: return "Buy a field for 50 coins. Tap Buy Field.";
+                    default: return "Plant crops, feed animals, produce goods, deliver orders.";
+                }
+            }
+        }
+
+        public void NotifyOrdersOpened()
+        {
+            TryAdvanceTutorial(3);
+        }
+
+        private void TryAdvanceTutorial(int expectedStep)
+        {
+            if (Data.TutorialStep != expectedStep) return;
+            Data.TutorialStep++;
+            Emit();
+            Toast("Tutorial: " + TutorialText);
+        }
+
         public GameSession(SaveData data, IGameClock clock, int randomSeed = 0)
         {
             Data = data ?? new SaveData();
@@ -44,6 +78,7 @@ namespace FermGame.Core
             if (Data.BarnCapacity <= 0) Data.BarnCapacity = GameCatalog.StartingBarnCapacity;
             if (Data.Level < 1) Data.Level = 1;
             if (Data.Coins < 0) Data.Coins = 0;
+            Data.TutorialStep = Math.Clamp(Data.TutorialStep, 0, 7);
 
             Data.Inventory ??= new List<ItemStack>();
             Data.Plots ??= new List<PlotState>();
@@ -266,6 +301,7 @@ namespace FermGame.Core
             plot.CropId = cropId;
             plot.PlantedAtMs = now;
             plot.ReadyAtMs = now + crop.GrowSeconds * 1000L;
+            TryAdvanceTutorial(0);
             Emit();
             return true;
         }
@@ -323,6 +359,7 @@ namespace FermGame.Core
             plot.PlantedAtMs = 0;
             plot.ReadyAtMs = 0;
             AddXp(crop.Xp);
+            TryAdvanceTutorial(1);
             Emit();
             return true;
         }
@@ -358,6 +395,8 @@ namespace FermGame.Core
             TryRemove(def.FeedItemId, def.FeedCount);
             animal.HasProduct = true;
             animal.ReadyAtMs = NowMs + def.ProduceSeconds * 1000L;
+            if (Data.TutorialStep == 3) Data.TutorialStep = 4;
+            TryAdvanceTutorial(4);
             Emit();
             return true;
         }
@@ -409,6 +448,7 @@ namespace FermGame.Core
             animal.HasProduct = false;
             animal.ReadyAtMs = 0;
             AddXp(def.Xp);
+            TryAdvanceTutorial(5);
             Emit();
             return true;
         }
@@ -578,6 +618,7 @@ namespace FermGame.Core
             int price = GameCatalog.SellPrice(itemId) * count;
             TryRemove(itemId, count);
             Data.Coins += price;
+            TryAdvanceTutorial(2);
             Emit();
             return true;
         }
@@ -641,6 +682,7 @@ namespace FermGame.Core
             Data.Coins -= cost;
             Data.MaxPlots++;
             Data.Plots.Add(new PlotState { Index = Data.MaxPlots - 1 });
+            TryAdvanceTutorial(6);
             Emit();
             return true;
         }

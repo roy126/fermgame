@@ -4,6 +4,7 @@ using System.Linq;
 using FermGame.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace FermGame.Presentation
@@ -32,6 +33,9 @@ namespace FermGame.Presentation
         private string _selectedBuildingId;
         private GameObject _inventoryPanel;
         private RectTransform _inventoryContent;
+        private GameObject _settingsPanel;
+        private Text _soundLabel;
+        private Text _musicLabel;
 
         private static readonly Color PanelColor = new Color(0.10f, 0.16f, 0.12f, 0.94f);
         private static readonly Color RowColor = new Color(0.16f, 0.24f, 0.18f, 0.96f);
@@ -55,8 +59,10 @@ namespace FermGame.Presentation
             CreateOrdersPanel();
             CreateBuildingPanel();
             CreateInventoryPanel();
+            CreateSettingsPanel();
 
             _session.Message += ShowToast;
+            AudioListener.volume = PlayerPrefs.GetInt("sound", 1) == 1 ? 1f : 0f;
             Refresh();
         }
 
@@ -227,6 +233,77 @@ namespace FermGame.Presentation
             _inventoryPanel.SetActive(false);
         }
 
+        private void CreateSettingsPanel()
+        {
+            _settingsPanel = UiFactory.Panel(_canvas.transform, "SettingsPanel", PanelColor).gameObject;
+            UiFactory.SetSize(_settingsPanel.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(720f, 650f), Vector2.zero);
+
+            var title = UiFactory.Label(_settingsPanel.transform, "Settings", 40, Color.white);
+            UiFactory.SetSize(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(600f, 60f), new Vector2(0f, -50f));
+
+            var close = UiFactory.Button(_settingsPanel.transform, "X", () => _settingsPanel.SetActive(false), new Color(0.65f, 0.25f, 0.22f), 28);
+            UiFactory.SetSize(close.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(70f, 60f), new Vector2(-24f, -24f));
+
+            var content = UiFactory.Panel(_settingsPanel.transform, "Content", new Color(0f, 0f, 0f, 0f));
+            UiFactory.Anchor(content, new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(32f, 32f), new Vector2(-32f, -100f));
+
+            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 14f;
+            layout.padding = new RectOffset(8, 8, 8, 8);
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            var sound = UiFactory.Button(content, SoundLabel(), ToggleSound, Blue, 26);
+            UiFactory.Layout(sound.gameObject, 72f);
+            _soundLabel = sound.GetComponentInChildren<Text>();
+
+            var music = UiFactory.Button(content, MusicLabel(), ToggleMusic, Blue, 26);
+            UiFactory.Layout(music.gameObject, 72f);
+            _musicLabel = music.GetComponentInChildren<Text>();
+
+            var reset = UiFactory.Button(content, "Reset Progress", ResetProgress, new Color(0.65f, 0.22f, 0.20f), 26);
+            UiFactory.Layout(reset.gameObject, 72f);
+
+            var info = UiFactory.Label(content, "Offline save. Progress is stored on this device.\nFermGame 0.1.0", 22, new Color(0.85f, 0.85f, 0.75f));
+            UiFactory.Layout(info.gameObject, 90f);
+
+            _settingsPanel.SetActive(false);
+        }
+
+        private string SoundLabel() => "Sound: " + (PlayerPrefs.GetInt("sound", 1) == 1 ? "On" : "Off");
+        private string MusicLabel() => "Music: " + (PlayerPrefs.GetInt("music", 1) == 1 ? "On" : "Off");
+
+        private void ToggleSound()
+        {
+            int value = PlayerPrefs.GetInt("sound", 1) == 1 ? 0 : 1;
+            PlayerPrefs.SetInt("sound", value);
+            PlayerPrefs.Save();
+            AudioListener.volume = value;
+            if (_soundLabel != null) _soundLabel.text = SoundLabel();
+        }
+
+        private void ToggleMusic()
+        {
+            int value = PlayerPrefs.GetInt("music", 1) == 1 ? 0 : 1;
+            PlayerPrefs.SetInt("music", value);
+            PlayerPrefs.Save();
+            if (_musicLabel != null) _musicLabel.text = MusicLabel();
+        }
+
+        private void ResetProgress()
+        {
+            SaveService.Delete();
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        private void ToggleMenu()
+        {
+            _settingsPanel.SetActive(true);
+            _settingsPanel.transform.SetAsLastSibling();
+        }
+
         public void Refresh()
         {
             if (_session == null) return;
@@ -242,6 +319,8 @@ namespace FermGame.Presentation
 
         private string BuildHint()
         {
+            if (!_session.TutorialComplete) return _session.TutorialText;
+
             if (_session.Data.Level <= 1 && _session.Count(ItemIds.Wheat) > 0 && _session.Data.Plots.All(p => p.IsEmpty))
             {
                 return "Tap a field to plant Wheat. Wait 2 minutes. Tap again to harvest.";
@@ -299,6 +378,7 @@ namespace FermGame.Presentation
         {
             _ordersPanel.SetActive(true);
             _ordersPanel.transform.SetAsLastSibling();
+            _session.NotifyOrdersOpened();
             RebuildOrders();
         }
 
@@ -433,11 +513,6 @@ namespace FermGame.Presentation
         private void BuyPlot()
         {
             if (!_session.TryBuyPlot(out string error)) _session.Toast(error);
-        }
-
-        private void ToggleMenu()
-        {
-            ShowToast("Offline save. Progress is stored on this device.");
         }
 
         private RectTransform MakeRow(Transform parent, float height)
